@@ -1,0 +1,34 @@
+name: Atualizar Base Historica
+
+on:
+  workflow_dispatch: # Permite rodar manualmente clicando em um botão
+  schedule:
+    - cron: '0 9 5 * *' # Roda automaticamente todo dia 5 de cada mês às 06:00 (Brasília)
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar bibliotecas (yfinance, pandas, requests)
+        run: pip install yfinance pandas requests
+
+      - name: Executar script de coleta e auditoria
+        run: python gerar_base.py
+
+      - name: Salvar CSV atualizado no repositório
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add base_oficial_auditada.csv
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Atualiza base_oficial_auditada.csv" && git push)
