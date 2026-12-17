@@ -96,23 +96,22 @@ out = base[cols_finais].copy()
 for c in cols_finais[1:]:
     out[c] = pd.to_numeric(out[c], errors="coerce").round(4)
 
-print("\n--- Conferência PTAX (out/2026 e nov/2026) ---")
-print(df_ptax[df_ptax["Data"].isin(["2026-10", "2026-11"])].to_string(index=False))
+print("\n=== AUDITORIA AUTOMÁTICA: PTAX E AGG (OUT/2026 E NOV/2026) ===")
+print("1) PTAX (BCB SGS 3698 - últimos dias úteis de out/2026 e nov/2026):")
+ptax_check = df_ptax[df_ptax["Data"].isin(["2026-10", "2026-11"])]
+print(ptax_check.to_string(index=False))
 
-print("\n--- Conferência Retornos nov/2026 (%) ---")
-cols_check = [c for c in ["Data", "CDI", "Ibovespa", "Global Agg (R$)", "MSCI/S&P (R$)", "BTC (R$)"] if c in out.columns]
-print(out[out["Data"] == "2026-11"][cols_check].to_string(index=False))
-
-print("\n=== AUDITORIA BRUTA: PTAX E AGG (OUT/2026 E NOV/2026) ===")
-print("PTAX (SGS 3698):")
-print(df_ptax[df_ptax["Data"].isin(["2026-10", "2026-11"])].to_string(index=False))
-
+print("\n2) AGG (Yahoo Finance - fechamentos diários perto da virada):")
 agg_raw = yf.download("AGG", start="2026-10-25", end="2026-12-05", progress=False, auto_adjust=False)
-print("\nAGG (Yahoo Finance - diário):")
 print(agg_raw[["Close", "Adj Close"]].to_string())
 
-print("\nRetorno mensal calculado (AGG USD):")
+print("\n3) Retorno mensal calculado (AGG em USD):")
 print(df_global_agg[df_global_agg["Data"].isin(["2026-10", "2026-11"])].to_string(index=False))
+
+print("\n4) Linha final gravada no CSV para 2026-11 (%):")
+cols_check = [c for c in ["Data", "CDI", "Ibovespa", "Global Agg (R$)", "MSCI/S&P (R$)", "BTC (R$)"] if c in out.columns]
+print(out[out["Data"] == "2026-11"][cols_check].to_string(index=False))
+print("==============================================================\n")
 
 out.to_csv("base_oficial_auditada.csv", sep=";", index=False, encoding="utf-8")
 print(f"\nCSV salvo com sucesso: {len(out)} meses (último mês fechado: {out['Data'].max()}).")
